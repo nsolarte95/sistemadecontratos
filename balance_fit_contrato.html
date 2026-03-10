@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>BALANCE FIT</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+body {
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%); /* Gradiente sutil y estático, profesional en azules grises para un gym moderno */
+    color:white;
+    overflow-x:hidden;
+}
+.led {
+    display: none; /* Ocultamos las luces para reducir carga y hacerlo más profesional */
+}
+.container {
+    position: relative;
+    max-width:900px;
+    margin:auto;
+    padding:40px;
+    z-index:1;
+    animation: fadeInUp 1s ease-out;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+h1 {
+    text-align:center;
+    font-size:3.3em;
+    color:#4fc3f7;
+    text-shadow:0 0 25px #4fc3f7;
+    animation: neonPulse 4s infinite alternate;
+}
+@keyframes neonPulse {
+    from { text-shadow: 0 0 25px #4fc3f7, 0 0 35px #4fc3f7; }
+    to { text-shadow: 0 0 10px #4fc3f7, 0 0 20px #4fc3f7, 0 0 30px #4fc3f7; }
+}
+.info {
+  text-align: center;
+  margin: 25px 0;
+  animation: slideInRight 1.5s ease-out;
+}
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.card {
+    background: rgba(255,255,255,0.96);
+    color:#111;
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:25px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.45);
+    animation: cardFadeIn 0.8s ease-out forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+@keyframes cardFadeIn {
+    to { opacity: 1; transform: translateY(0); }
+}
+label { font-weight: bold; }
+input[type="text"],
+input[type="email"],
+input[type="date"],
+input[type="number"] {
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    transition: all 0.3s ease;
+}
+input:focus {
+    border-color: #00b0ff;
+    box-shadow: 0 0 10px rgba(0,176,255,0.3);
+    transform: scale(1.02);
+}
+input[type="radio"],
+input[type="checkbox"] {
+    accent-color: #4CAF50;
+}
+.question {
+  margin-top: 16px;
+  font-weight: bold;
+  animation: fadeIn 1s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.answers {
+  display: flex;
+  gap: 40px;
+  margin-top: 6px;
+}
+.answers label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: normal;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.answers label:hover {
+    transform: scale(1.05);
+}
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 0.95em;
+}
+.tabs {
+    display:flex;
+    justify-content:center;
+    margin-bottom:25px;
+    gap:10px;
+}
+.tab {
+    padding:12px 25px;
+    cursor:pointer;
+    background:#222;
+    border-radius:12px;
+    border:1px solid #00b0ff;
+    color:#00b0ff;
+    font-weight:bold;
+    transition: all 0.3s ease;
+}
+.tab:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,176,255,0.4);
+}
+.tab.active {
+    background:#00b0ff;
+    color:#111;
+    transform: scale(1.05);
+}
+.tab-content { display:none; }
+.tab-content.active { display:block; animation: tabSlideIn 0.5s ease-out; }
+@keyframes tabSlideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+canvas {
+    display:block;
+    margin:15px auto;
+    border:2px solid #2196f3;
+    border-radius:12px;
+    background:white;
+    transition: box-shadow 0.3s ease;
+}
+canvas:hover {
+    box-shadow: 0 0 20px rgba(33,150,243,0.5);
+}
+button {
+    width:100%;
+    padding:16px;
+    font-size:1.1em;
+    font-weight:bold;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    transition: all 0.3s ease;
+}
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+.main-btn {
+  background: linear-gradient(90deg, #00b0ff, #2979ff);
+  color: white;
+  box-shadow: 0 0 25px rgba(0,176,255,0.7);
+  font-size: 1.4em;
+  padding: 22px;
+}
+.main-btn:hover {
+    box-shadow: 0 0 35px rgba(0,176,255,1);
+    background: linear-gradient(90deg, #2979ff, #00b0ff);
+}
+.secondary-btn {
+  background: #222;
+  border: 1px solid #00b0ff;
+  color: #00b0ff;
+  font-size: 1em;
+  padding: 14px;
+  margin-top: 12px;
+}
+.secondary-btn:hover {
+    background: #00b0ff;
+    color: #111;
+}
+#message {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  background: rgba(0,0,0,0.8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  font-size: 1.5em;
+  text-align: center;
+  animation: bounceIn 0.6s ease-out;
+}
+@keyframes bounceIn {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    50% { transform: translate(-50%, -50%) scale(1.05); }
+    70% { transform: translate(-50%, -50%) scale(0.9); }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+#loading {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  background: rgba(0,0,0,0.8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  font-size: 1.2em;
+  text-align: center;
+}
+.contrato-texto {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 0.9em;
+    line-height: 1.4em;
+    white-space: pre-wrap;
+    max-height: 500px;
+    overflow-y: auto;
+}
+.contrato-section {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ccc;
+    animation: fadeInSection 1s ease-out;
+}
+@keyframes fadeInSection {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.contrato-title {
+    font-weight: bold;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+    color: #333;
+}
+</style>
+</head>
+<body>
+<div class="led blue"></div>
+<div class="led cyan"></div>
+<div class="led purple"></div>
+<div class="led green"></div>
+<div id="message">¡Bienvenido a Balance Fit!</div>
+<div id="loading">Generando PDF... Por favor espere.</div>
+<div class="container">
+<h1>BALANCE FIT</h1>
+<div class="tabs">
+    <div class="tab active" onclick="showTab('formulario')">Formulario</div>
+    <div class="tab" onclick="showTab('contrato')">Contrato de Membresía</div>
+</div>
+<div id="formulario" class="tab-content active">
+    <p class="info">
+        Antes de iniciar su programa de entrenamiento, complete el formulario con total honestidad.
+    </p>
+    <div class="card">
+        <label>Nombre</label>
+        <input type="text" id="nombre" oninput="debounceContrato()">
+        <label>Correo</label>
+        <input type="email" id="correo" list="emails">
+        <datalist id="emails"></datalist>
+        <label>Fecha</label>
+        <input type="date" id="fecha">
+    </div>
+    <div class="card">
+        <div class="question">1. ¿Le ha dicho su doctor que tiene una condición cardíaca?</div>
+        <div class="answers">
+          <label><input type="radio" name="q1" value="SI">SI</label>
+          <label><input type="radio" name="q1" value="NO">NO</label>
+        </div>
+        <div class="question">2. ¿Siente dolor en el pecho al hacer actividad física?</div>
+        <div class="answers">
+          <label><input type="radio" name="q2" value="SI">SI</label>
+          <label><input type="radio" name="q2" value="NO">NO</label>
+        </div>
+        <div class="question">3. ¿Tuvo dolor en el pecho el mes pasado?</div>
+        <div class="answers">
+          <label><input type="radio" name="q3" value="SI">SI</label>
+          <label><input type="radio" name="q3" value="NO">NO</label>
+        </div>
+        <div class="question">4. ¿Pierde el equilibrio o ha perdido el conocimiento?</div>
+        <div class="answers">
+          <label><input type="radio" name="q4" value="SI">SI</label>
+          <label><input type="radio" name="q4" value="NO">NO</label>
+        </div>
+        <div class="question">5. ¿Tiene problemas en huesos o articulaciones?</div>
+        <div class="answers">
+          <label><input type="radio" name="q5" value="SI">SI</label>
+          <label><input type="radio" name="q5" value="NO">NO</label>
+        </div>
+        <div class="question">6. ¿Su médico le ha recetado medicación para presión o corazón?</div>
+        <div class="answers">
+          <label><input type="radio" name="q6" value="SI">SI</label>
+          <label><input type="radio" name="q6" value="NO">NO</label>
+        </div>
+        <div class="question">7. ¿Conoce alguna otra razón para no hacer actividad física?</div>
+        <div class="answers">
+          <label><input type="radio" name="q7" value="SI">SI</label>
+          <label><input type="radio" name="q7" value="NO">NO</label>
+        </div>
+        <div class="consent">
+          <input type="checkbox" id="consent">
+          <label for="consent">
+            He leído, entendido y completado este cuestionario.
+            He contestado cada pregunta con completa satisfacción.
+          </label>
+        </div>
+    </div>
+    <button class="main-btn" onclick="siguiente()">SIGUIENTE</button>
+</div>
+<div id="contrato" class="tab-content">
+    <div class="card">
+        <label>Nombre del usuario</label>
+        <input type="text" id="nombreContrato" oninput="debounceContrato()" value="">
+        <label>Cédula del usuario</label>
+        <input type="text" id="cedulaUsuario" oninput="consultarCedula(); debounceContrato();">
+        <label>Nombre del representante (opcional)</label>
+        <input type="text" id="nombreRep" oninput="debounceContrato()">
+        <label>Cédula del representante (opcional)</label>
+        <input type="text" id="cedulaRep" oninput="debounceContrato()">
+        <label>Fecha del contrato</label>
+        <input type="date" id="fechaContrato" oninput="debounceContrato()">
+    </div>
+    <div class="card" style="max-height:500px; overflow-y:auto;">
+        <div id="textoContrato" class="contrato-texto"></div>
+        <canvas id="firmaContrato" width="600" height="150"></canvas>
+        <button class="secondary-btn" onclick="limpiarFirmaContrato()">CORREGIR FIRMA</button>
+        <button class="main-btn" onclick="finalizarContrato()" style="margin-top:10px;">FINALIZAR</button>
+    </div>
+</div>
+</div>
+<script>
+function showTab(tabId){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    document.querySelector(`.tab[onclick*="${tabId}"]`).classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+    if (tabId === 'contrato') {
+        document.getElementById('nombreContrato').value = document.getElementById('nombre').value;
+        actualizarContrato();
+    }
+}
+function siguiente() {
+    if (!document.getElementById("consent").checked) {
+        return alert("Debe aceptar la declaración antes de continuar.");
+    }
+    // Opcional: verificar que todas las preguntas estén respondidas
+    for (let i = 1; i <= 7; i++) {
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!checked) {
+            return alert(`Por favor, responda la pregunta ${i}.`);
+        }
+    }
+    showTab('contrato');
+}
+async function consultarCedula() {
+    const cedula = document.getElementById("cedulaUsuario").value.trim();
+    if (cedula.length < 9) return;
+    // TODO: Integrar consulta al TSE. Debido a CORS y restricciones, se requiere un backend o proxy.
+    // Por ahora, usar nombre ya ingresado en formulario.
+}
+const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const contratoOriginal = `CONTRATO DE MEMBRESIA
+GIMNASIO BALANCE FIT
+<div class="contrato-section">
+<div class="contrato-title">PARTES CONTRATANTES</div>
+Entre nosotros, BALANCE FIT SOCIEDAD DE RESPONSABILIDAD LIMITADA, cédula de persona jurídica número 3-102-796958, representada en este acto por NICOLE ANDREA CHACON BEITA, mayor, empresaria, casada una vez, vecina de San José, Santa Ana, portadora de la cédula de identidad número 1-1595-0466, en calidad de GERENTE con facultades de apoderada generalísima sin límite de suma, en adelante denominado “EL GIMNASIO” y ____________________________, portador de la cédula de identidad número _________________________, y REP_NOMBRE, portador de la cédula de identidad número REP_CEDULA, en adelante denominado (a) como “EL USUARIO” y “EL REPRESENTANTE” acordamos suscribir el presente contrato, de acuerdo con la legislación vigente y las siguientes cláusulas:
+</div>
+<div class="contrato-section">
+<div class="contrato-title">PRIMERA: OBJETO</div>
+El GIMNASIO brindará los servicios de acondicionamiento, entrenamiento y actividad física en general al USUARIO, en sus instalaciones ubicadas en Alajuela, Naranjo, San Miguel. El presente contrato es personal e intransferible.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">SEGUNDA: ACCESO A LAS INSTALACIONES DEL GIMNASIO</div>
+El USUARIO solo podrá ingresar al GIMNASIO por la puerta principal, deberá firmar la bitácora presente en recepción e ingresar por el portón de entrada. No se le permite al usuario ingresar por cualquier otra puerta sin la autorización de la persona encargada del recinto de servicio al usuario en el momento.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">TERCERA: ASIGNACION DE CLASES</div>
+Las clases que se imparten en el GIMNASIO BALANCE FIT son propiedad de la cadena BALANCE FIT SOCIEDAD DE RESPONSABILIDAD LIMITADA, por lo que sus horarios e instructores serán asignados por la administración, en los horarios escogidos. El USUARIO no tendrá injerencia en la elección de los mismos.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">CUARTA: ACOMPAÑAMIENTO</div>
+El USUARIO no podrá hacerse acompañar dentro de las salas de otra persona que no sea miembro del GIMNASIO mientras realiza su programa de entrenamiento o clases GRUPALES, para ello puede esperar en la sala que está ubicada en recepción.
+Por ninguna razón se permitirá el acompañamiento con niños, esto por la naturaleza de los servicios que se ofrecen y razones de seguridad. El gimnasio no se hará responsable por la permanencia y el cuido de los menores en sus instalaciones.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">QUINTA: ENTRENAMIENTO PERSONALIZADO</div>
+El GIMNASIO le ofrece al usuario además de los instructores de planta, el servicio adicional de entrenador personal, con el cual se pretende cubrir por completo las expectativas individuales del usuario. Queda prohibida la venta del servicio PERSONAL TRAINING por parte de instructores no avalados por la administración o cualquier USUARIO. De no respetarse esta cláusula, el USUARIO que incurra en algún tipo de remuneración económica o material para el instructor, el GIMNASIO rescindirá el contrato de manera unilateral sin devolución alguna de la mensualidad ni matrícula. Además, al instructor se le aplicará una demanda formal. De tratarse de algún USUARIO el que reciba o cobre el dinero de igual manera se rescindirá el contrato, aunque, este sea de tarifa diaria.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">SEXTA: USO DE LOS CASILLEROS</div>
+La utilización de los casilleros ubicados en los vestidores y en el recinto de servicio al usuario es facultativa, de uso diario y gratuita. El USUARIO deberá traer un candado y retirarlo al abandonar las instalaciones. El GIMNASIO ni el personal es responsable civilmente por el robo de sus pertenencias guardadas en ellos.
+Adicionalmente, el GIMNASIO no se hace responsable por la pérdida, robo, daño o deterioro de los artículos personales del USUARIO en cualquier área de las instalaciones del GIMNASIO. Corresponde exclusivamente al USUARIO la custodia y vigilancia de sus pertenencias durante su permanencia en el recinto, adoptando las medidas de precaución necesarias para salvaguardarlas.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">SÉPTIMA: DURACION DEL CONTRATO</div>
+El plazo del presente contrato es de un año calendario. El plazo se prorrogará por iguales períodos automáticamente, si ninguna de las partes manifiesta por escrito, con al menos un mes de anticipación, su intención de darlo por terminado.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">OCTAVA: PRECIO</div>
+El USUARIO se compromete con el GIMNASIO a cancelar en las fechas acordadas previamente, el monto correspondiente a la matrícula y la mensualidad por los servicios contratados, según sea la modalidad (mensual, trimestral, semestral o anual).
+En el caso de que al USUARIO por alguna razón se le imposibilite efectuar el pago en la fecha de pago acordada, el GIMNASIO le concederá cuatro (4) días de plazo para realizar el mismo sin ninguna penalidad. De no hacerse efectivo el pago durante este plazo, el USUARIO podrá continuar asistiendo a las sesiones de entrenamiento, sin embargo, deberá cancelar las mismas de manera diaria hasta renovar nuevamente su mensualidad.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">NOVENA: RESCISION DEL CONTRATO</div>
+El GIMNASIO podrá rescindir unilateralmente de pleno derecho el presente contrato en los siguientes supuestos:
+1. Que a juicio de personeros del GIMNASIO el USUARIO haya incurrido dentro de las instalaciones deportivas en comportamientos contrarios a la moral o de buenas costumbres, incluyendo el trato irrespetuoso a otros usuarios o al personal que labora para el GIMNASIO, y/o el recurso de violencia física o verbal.
+2. Que en forma reiterada y luego de haber sido apercibido por escrito, se niegue a acatar las reglas para el uso de las instalaciones deportivas.
+3. Que el USUARIO incurra en el atraso igual o mayor de doce meses en el pago de la cuota mensual, trimestral, semestral o anual, según sea el caso, siempre y cuando no comunique su retiro durante un tiempo determinado y se le apruebe por parte de la Administración del GIMNASIO.
+En los casos anteriores el GIMNASIO se lo comunicará por escrito y estará facultado a retener la cuota de ingreso, así como, cualquier otra suma pagada por adelantado por el USUARIO, a título de daños y perjuicios. El GIMNASIO podrá rescindir unilateralmente y de pleno derecho el presente contrato por razones de conveniencia. En este caso se devolverá al USUARIO cualquier suma pagada por la utilización futura de las instalaciones deportivas.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">DÉCIMA: INEXISTENCIA DE DERECHOS DE ASOCIACION</div>
+El GIMNASIO no es un club o asociación, por lo que el presente contrato no otorga al USUARIO derechos de asociación ni a exigir la prórroga indefinida una vez vencido el presente contrato.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">DÉCIMA PRIMERA: USO DE LA ZONA DE PARQUEO</div>
+La utilización del USUARIO de la zona de parqueo anexa al GIMNASIO es compartida con otras empresas, el GIMNASIO no se hace responsable por daños y robos ocasionados en esta zona, por lo que se le solicita al usuario no dejar dentro del vehículo objetos de valor y tomar medidas de seguridad para no arriesgar sus bienes.
+El GIMNASIO pone a disposición de sus clientes, la zona de parqueo que se encuentra contiguo al Lubricentro Ginni, a partir de las 5 p.m. en una jornada de lunes a sábado.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">DÉCIMA SEGUNDA: MEDIOS PARA RESERVACION DE SESIONES DE ENTRENAMIENTO</div>
+Se pondrá a disposición de los usuarios sin ningún costo, los mecanismos necesarios para poder reservar su sesión de entrenamiento, mismo que previamente se le indicará al USUARIO el que le corresponde, y que podrá ser utilizado en el horario que disponga el GIMNASIO, siendo esta la única forma para poder ingresar al local.
+De no ser utilizado el medio de ingreso establecido por el GIMNASIO, el USUARIO quedará sujeto a poder ingresar a las instalaciones sin derecho a solicitar indemnización o reintegro del pago realizado previamente.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">DÉCIMA TERCERA: IMPLEMENTOS PARA RECIBIR LA SESION DE ENTRENAMIENTO</div>
+El GIMNASIO establece el uso obligatorio de dos paños, uno de ellos debe ser utilizado para secarse el sudor corporal y el otro para limpiar la máquina, con desinfectante que será suministrado por el GIMNASIO, antes y después de usarla, esto por normativa del Ministerio de Salud.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">DÉCIMA CUARTA: AUTORIZACION PARA ENVIO DE INFORMACION</div>
+El USUARIO autoriza a BALANCE FIT al envío de información, sea en forma de imagen o por escrito, cualquier actualización de tarifas, publicidad, entre otros, por medio de las redes sociales o comunicación que esté disponible al número de teléfono que el USUARIO indicó previamente en este documento o actualizado posteriormente.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">DÉCIMA QUINTA: DERECHO DE ADMISION</div>
+El GIMNASIO se reservará el derecho de admisión, por lo que los propietarios están facultados para prohibir el acceso a las instalaciones a los clientes que con sus comportamientos inadecuados puedan provocar molestias y alteren el desarrollo normal de las actividades que se realizan en el mismo.
+</div>
+<div class="contrato-section">
+<div class="contrato-title">ANEXO 1: EXONERACION DE RESPONSABILIDADES POR FALTA DE LA “Evaluación de Riesgo Coronario y del Programa de Entrenamiento”</div>
+Estimado cliente:
+La necesidad de controlar la calidad de los servicios que brindan los establecimientos relacionados con el ejercicio físico y salud, denominados Centros de Acondicionamiento Físico (CAF), ha conducido a las autoridades del Instituto Costarricense del Deporte y al Ministerio de Salud a crear el “Reglamento de Funcionamiento para CAF”.
+Este reglamento tiene como objetivo establecer las condiciones y requisitos mínimos que deben cumplir gimnasios como Balance Fit. Por lo tanto, las indicaciones establecidas en él deben de ser acatadas obligatoriamente por todos los gimnasios del país, de manera que pueda obtener el permiso de Funcionamiento del Ministerio de Salud y operar bajo el amparo de la ley.
+Bajo el acápite 4.1 (Servicio de Recepción y Administración) de dicho reglamento que el expediente de cada usuario debe contener una “Evaluación de Riesgo General de usuario (a)”. Esto nos obliga a evaluar el estado actual de salud y el riesgo potencial relacionado con el ejercicio de todo cliente que ingresa al gimnasio. Esta evaluación es de sumo valor para usted ya que sirve para establecer un programa de ejercicio físico de bajo riesgo que se ajuste perfectamente a sus características, limitaciones, necesidades y objetivos particulares.
+No obstante, en caso de que usted-lamentablemente-no desee o se oponga a que se le realice la evaluación física, entonces deberá firmar ineludiblemente la siguiente nota de exoneración de responsabilidad para poder realizar ejercicio en el gimnasio Balance Fit:
+Yo, ANEXO_NOMBRE, cédula de identidad #ANEXO_CED, en pleno conocimiento de lo que establece el “Reglamento de Funcionamiento para CAF´S”, hago constar que por voluntad propia me opongo a llenar mi hoja de historia clínica (médica) y a ser evaluado por un instructor para determinar mi nivel de riesgo potencial asociado con el ejercicio. Por lo tanto, exonero ahora y en el futuro al gimnasio Balance Fit, a todos sus representantes y personeros, de toda responsabilidad relacionada con cualquier problema de salud que el ejercicio me pudiera desencadenar, exacerbar o producir.
+Agradeciendo su comprensión y apoyo, le reiteramos nuestro compromiso de seguir brindándole equipos de última tecnología y métodos de vanguardia para la práctica del ejercicio bajo las más estrictas normas de calidad y seguridad.
+Muy atentamente,
+Gerencia
+Balance Fit
+</div>`;
+let timeoutContrato;
+function debounceContrato() {
+    clearTimeout(timeoutContrato);
+    timeoutContrato = setTimeout(actualizarContrato, 500); // Espera 0.5s para no sobrecargar
+}
+function actualizarContrato(){
+    const nombre = document.getElementById("nombreContrato").value || document.getElementById("nombre").value || "____________________________";
+    const cedula = document.getElementById("cedulaUsuario").value || "_________________________";
+    const nombreRep = document.getElementById("nombreRep").value || "";
+    const cedRep = document.getElementById("cedulaRep").value || "";
+    const fechaC = document.getElementById("fechaContrato").value;
+    let diaC = "_____";
+    let mesC = "___________";
+    let añoC = "_________";
+    if (fechaC) {
+        const [año, mes, dia] = fechaC.split('-');
+        diaC = dia;
+        mesC = meses[parseInt(mes) - 1];
+        añoC = año;
+    }
+    let texto = contratoOriginal
+        .replace(/____________________________/g, nombre)
+        .replace(/_________________________/g, cedula)
+        .replace(/REP_NOMBRE/g, nombreRep)
+        .replace(/REP_CEDULA/g, cedRep)
+        .replace(/ANEXO_NOMBRE/g, nombre)
+        .replace(/ANEXO_CED/g, cedula);
+    if (!nombreRep) {
+        texto = texto.replace(/, y REP_NOMBRE, portador de la cédula de identidad número REP_CEDULA,/g, ", ")
+                    .replace(/ y “EL REPRESENTANTE”/g, "");
+    }
+    if (document.getElementById('contrato').classList.contains('active')) {
+        document.getElementById("textoContrato").innerHTML = texto;
+    }
+}
+// Firma Contrato
+const canvasContrato = document.getElementById("firmaContrato");
+const ctxContrato = canvasContrato.getContext("2d");
+let dibujandoContrato = false;
+canvasContrato.onmousedown = ()=>dibujandoContrato=true;
+canvasContrato.onmouseup = ()=>{dibujandoContrato=false; ctxContrato.beginPath();};
+canvasContrato.onmousemove = e=>{
+    if(!dibujandoContrato) return;
+    ctxContrato.lineWidth=3;
+    ctxContrato.lineCap="round";
+    ctxContrato.strokeStyle="#000";
+    ctxContrato.lineTo(e.offsetX,e.offsetY);
+    ctxContrato.stroke();
+    ctxContrato.beginPath();
+    ctxContrato.moveTo(e.offsetX,e.offsetY);
+};
+function limpiarFirmaContrato(){
+    ctxContrato.clearRect(0,0,canvasContrato.width,canvasContrato.height);
+}
+const correo = document.getElementById("correo");
+const emailList = document.getElementById("emails");
+const dominios = ["gmail.com","outlook.com","hotmail.com","yahoo.com","icloud.com"];
+correo.addEventListener("input", () => {
+  emailList.innerHTML = "";
+  if (correo.value.includes("@")) {
+    const [user, domain] = correo.value.split("@");
+    dominios.forEach(d => {
+      if (d.startsWith(domain || "")) {
+        const opt = document.createElement("option");
+        opt.value = `${user}@${d}`;
+        emailList.appendChild(opt);
+      }
+    });
+  }
+});
+function limpiarPantalla() {
+  document.querySelectorAll("input").forEach(i => {
+    if (i.type === "radio" || i.type === "checkbox") i.checked = false;
+    else i.value = "";
+  });
+  document.getElementById("consent").checked = false;
+  limpiarFirmaContrato();
+  actualizarContrato();
+}
+async function drawChunk(pdf, lines, startIndex, x, yStart, chunkSize, resolve) {
+    let currentY = yStart;
+    let endIndex = Math.min(startIndex + chunkSize, lines.length);
+    for (let i = startIndex; i < endIndex; i++) {
+        if (currentY > 280) {
+            pdf.addPage();
+            currentY = 20;
+        }
+        pdf.text(lines[i], x, currentY);
+        currentY += 4;
+    }
+    if (endIndex < lines.length) {
+        setTimeout(() => drawChunk(pdf, lines, endIndex, x, currentY, chunkSize, resolve), 0);
+    } else {
+        resolve(currentY);
+    }
+}
+function finalizarContrato() {
+    try {
+        const nombre = document.getElementById("nombre").value.trim() || document.getElementById("nombreContrato").value.trim();
+        if (!nombre) return alert("Ingrese el nombre");
+        const canvasData = canvasContrato.toDataURL();
+        if (!canvasData.includes("iVBORw0KGgoAAAANSUhEUg")) { // Mejor check para firma no vacía (busca patrón PNG real, no solo header)
+            return alert("Debe firmar el contrato");
+        }
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+        let y = 20;
+        // Sección PAR-Q
+        pdf.setFontSize(16);
+        pdf.setFont("helvetica", "bold");
+        pdf.text("BALANCE FIT - EVALUACIÓN DE RIESGO (PAR-Q)", 20, y);
+        y += 15;
+        pdf.setFontSize(11);
+        pdf.setFont("helvetica", "normal");
+        pdf.text(`Nombre: ${nombre}`, 20, y); y += 7;
+        pdf.text(`Correo: ${document.getElementById("correo").value || 'N/A'}`, 20, y); y += 7;
+        pdf.text(`Fecha: ${document.getElementById("fecha").value || 'N/A'}`, 20, y); y += 10;
+        const preguntas = [
+            "¿Le ha dicho su doctor que tiene una condición cardíaca?",
+            "¿Siente dolor en el pecho al hacer actividad física?",
+            "¿Tuvo dolor en el pecho el mes pasado?",
+            "¿Pierde el equilibrio o ha perdido el conocimiento?",
+            "¿Tiene problemas en huesos o articulaciones?",
+            "¿Su médico le ha recetado medicación para presión o corazón?",
+            "¿Conoce alguna otra razón para no hacer actividad física?"
+        ];
+        pdf.setFontSize(10);
+        preguntas.forEach((p, i) => {
+            const r = document.querySelector(`input[name="q${i+1}"]:checked`);
+            pdf.text(`${i+1}. ${p}`, 20, y);
+            y += 6;
+            pdf.text(`Respuesta: ${r ? r.value : "No respondido"}`, 25, y);
+            y += 8;
+        });
+        pdf.text(
+            "He leído, entendido y completado este cuestionario. He contestado cada pregunta con completa satisfacción.",
+            20, y, { maxWidth: 170 }
+        );
+        y += 20;
+        // Nueva página para el contrato
+        pdf.addPage();
+        y = 20;
+        // Sección Contrato
+        pdf.setFontSize(16);
+        pdf.setFont("times", "bold");
+        pdf.text("BALANCE FIT - CONTRATO DE MEMBRESÍA", 20, y); y += 15;
+        pdf.setFontSize(8); // Fuente más pequeña para caber todo sin tanto espacio
+        pdf.setFont("times", "normal");
+        const textoContrato = document.getElementById("textoContrato").innerText || '';
+        const lines = pdf.splitTextToSize(textoContrato, 170);
+        // Dibujo asíncrono en chunks para no bloquear UI
+        document.getElementById('loading').style.display = 'block';
+        new Promise((resolve) => {
+            drawChunk(pdf, lines, 0, 20, y, 50, resolve); // Chunks de 50 líneas
+        }).then((finalY) => {
+            document.getElementById('loading').style.display = 'none';
+            // Firma en la última página
+            let firmaY = finalY < 250 ? 250 : 20;
+            if (finalY > 250) {
+                pdf.addPage();
+                firmaY = 20;
+            }
+            pdf.setFontSize(12);
+            pdf.setFont("helvetica", "bold");
+            pdf.text("Firma del Usuario:", 20, firmaY);
+            pdf.setFontSize(8);
+            pdf.setFont("times", "normal");
+            pdf.addImage(canvasData, "PNG", 20, firmaY + 5, 120, 40);
+            pdf.save(`Registro_Completo_${nombre.replaceAll(" ","_")}.pdf`);
+            // Confetti y mensaje
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+            const msg = document.getElementById("message");
+            msg.style.display = "block";
+            setTimeout(() => {
+                msg.style.display = "none";
+                showTab('formulario');
+                limpiarPantalla();
+            }, 3000);
+        });
+    } catch (e) {
+        document.getElementById('loading').style.display = 'none';
+        console.error('Error en generación de PDF:', e);
+        alert('Error al generar el PDF: ' + e.message + '. Por favor, recargue la página e intente de nuevo.');
+    }
+}
+actualizarContrato();
+</script>
+</body>
+</html>
